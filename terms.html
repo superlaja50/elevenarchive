@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Terms of Service — ElevenArchive</title>
+    <meta name="description" content="Terms of service for the ElevenArchive Chrome extension." />
+    <link rel="canonical" href="https://superlaja50.github.io/elevenarchive/terms.html" />
+    <link rel="icon" type="image/png" href="assets/icon-64.png" />
+    <style>
+      :root {
+        --ink: #0d1120;
+        --ink-2: #2a3145;
+        --muted: #5b6479;
+        --bg: #ffffff;
+        --bg-soft: #f5f6fb;
+        --line: #e4e7f1;
+        --brand: #5457d6;
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16.5px; line-height: 1.68; -webkit-font-smoothing: antialiased; }
+      a { color: var(--brand); }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #eef0f9; border-radius: 5px; padding: 1px 5px; }
+      .wrap { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+      header { border-bottom: 1px solid var(--line); }
+      .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); text-decoration: none; }
+      .brand img { width: 30px; height: 30px; border-radius: 8px; }
+      .back { font-size: 14.5px; font-weight: 600; text-decoration: none; }
+      main { padding: 44px 0 72px; }
+      h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.12; margin: 0 0 8px; }
+      .meta { color: var(--muted); font-size: 14.5px; margin: 0 0 30px; }
+      h2 { font-size: 1.2rem; letter-spacing: -0.01em; margin: 34px 0 10px; }
+      p, li { color: var(--ink-2); }
+      ul { padding-left: 22px; }
+      li { margin-bottom: 6px; }
+      .summary { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin: 0 0 12px; }
+      footer { border-top: 1px solid var(--line); padding: 26px 0 44px; color: var(--muted); font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="index.html"><img src="assets/icon-64.png" alt="" /> ElevenArchive</a>
+        <a class="back" href="index.html">← Back to ElevenArchive</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <h1>Terms of Service</h1>
+      <p class="meta">Last updated: December 31, 2026 · Applies to the ElevenArchive Chrome extension and this website.</p>
+
+      <div class="summary">
+        ElevenArchive is a local backup tool for your own ElevenLabs generations. You bring your own ElevenLabs account
+        and API key; you are responsible for how you use the files you export and for complying with ElevenLabs' terms.
+        The extension is provided as-is, with a 14-day refund on paid plans once payments are live.
+      </div>
+
+      <h2>1. What you get</h2>
+      <p>
+        ElevenArchive lets you list your own ElevenLabs generation history through ElevenLabs' official public API,
+        download the audio of items you select into your computer's Downloads folder, and save accompanying metadata
+        (text, voice, model, settings) as <code>.txt</code> sidecars and <code>manifest.csv</code> /
+        <code>manifest.json</code> files.
+      </p>
+
+      <h2>2. Your account and your key</h2>
+      <ul>
+        <li>You need your own ElevenLabs account and an API key with the <code>speech_history_read</code> permission. We recommend a restricted key with only that permission enabled.</li>
+        <li>Your key is stored only on your device in <code>chrome.storage.local</code>. You are responsible for keeping your device and key secure.</li>
+        <li>Your use of ElevenLabs is governed by ElevenLabs' own terms and policies. ElevenArchive is not affiliated with or endorsed by ElevenLabs.</li>
+      </ul>
+
+      <h2>3. Acceptable use</h2>
+      <p>You agree to use ElevenArchive only to back up content you are entitled to access — your own generations on your own account. You must not use it to:</p>
+      <ul>
+        <li>access another person's account, library, voice or data;</li>
+        <li>bypass paid download locks, plan limits, voice-slot limits, watermarks or any other access control;</li>
+        <li>capture or record audio streams, or export voice clones;</li>
+        <li>bulk-harvest third-party voices or libraries;</li>
+        <li>violate ElevenLabs' terms, applicable law, or the rights of others.</li>
+      </ul>
+
+      <h2>4. Plans and payment</h2>
+      <ul>
+        <li><strong>Free plan</strong> — full history scan, unlimited single-item saves, manifests, and up to 10 batch items per day; resets at local midnight.</li>
+        <li><strong>Pro</strong> — removes the batch cap. Listed at $9/month or $39 launch lifetime (regular $49).</li>
+        <li>Payments are not live yet. When they are, checkout will be processed by a merchant of record (e.g. Polar or Dodo Payments), and their terms apply to the transaction.</li>
+        <li>Paid plans come with a 14-day, no-questions-asked refund. Lifetime licenses are one-time payments and do not renew.</li>
+      </ul>
+
+      <h2>5. No warranty</h2>
+      <p>
+        ElevenArchive is provided “as is” and “as available”, without warranties of any kind. It depends on ElevenLabs'
+        public API and web pages, which may change at any time; features such as the planned SFX &amp; Music exporter
+        may be delayed, changed or withdrawn. Always keep your own independent backups of anything irreplaceable.
+      </p>
+
+      <h2>6. Limitation of liability</h2>
+      <p>
+        To the maximum extent permitted by law, ElevenArchive and its developer are not liable for any indirect,
+        incidental or consequential damages, loss of data, loss of revenue or loss of account access arising from use
+        of the extension. The total liability for any claim is limited to the amount you paid for the extension in the
+        preceding 12 months.
+      </p>
+
+      <h2>7. Changes and termination</h2>
+      <p>
+        These terms may be updated as the product evolves; material changes will be noted in the release notes. You can
+        stop using ElevenArchive at any time by removing the extension, which erases its local storage.
+      </p>
+
+      <h2>8. Contact</h2>
+      <p>Support contact is listed on the Chrome Web Store listing once ElevenArchive is published.</p>
+    </main>
+    <footer>
+      <div class="wrap">© 2027 ElevenArchive · <a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a></div>
+    </footer>
+  </body>
+</html>

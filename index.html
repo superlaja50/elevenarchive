@@ -1,0 +1,2054 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ElevenArchive — Back up your ElevenLabs library in one click (Chrome extension)</title>
+    <meta
+      name="description"
+      content="ElevenArchive is a 100% local Chrome extension that exports your ElevenLabs history — TTS and Voice Changer audio with its text, voice, model and settings — as a ZIP or individual files with manifest.csv. No servers, no cloud, official API only."
+    />
+    <meta name="theme-color" content="#5457d6" />
+    <link rel="canonical" href="https://superlaja50.github.io/elevenarchive/" />
+    <link rel="icon" type="image/png" href="assets/icon-64.png" />
+    <link rel="apple-touch-icon" href="assets/icon-128.png" />
+    <meta property="og:url" content="https://superlaja50.github.io/elevenarchive/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ElevenArchive — ElevenLabs Library Backup & Batch Export" />
+    <meta
+      property="og:description"
+      content="Export your own ElevenLabs generations (TTS & Voice Changer) with text, voice, model and settings. 100% local Chrome extension. Free plan available."
+    />
+    <meta property="og:image" content="https://superlaja50.github.io/elevenarchive/assets/sidepanel-light.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* ───────────────────────── design tokens ───────────────────────── */
+      :root {
+        --ink: #0d1120;
+        --ink-2: #2a3145;
+        --muted: #5b6479;
+        --faint: #8b93a7;
+        --bg: #ffffff;
+        --bg-soft: #f5f6fb;
+        --bg-soft-2: #eef0f9;
+        --line: #e4e7f1;
+        --line-2: #d3d8e8;
+        --brand: #5457d6;
+        --brand-dark: #3f41b8;
+        --brand-soft: #ecebfd;
+        --violet: #7c3aed;
+        --amber: #c97a08;
+        --amber-soft: #fdf1dc;
+        --ok: #0f8a58;
+        --ok-soft: #e2f6ec;
+        --night: #0c0e18;
+        --night-2: #131728;
+        --night-line: #232842;
+        --radius: 18px;
+        --radius-sm: 12px;
+        --shadow-sm: 0 1px 2px rgba(15, 20, 45, 0.06);
+        --shadow: 0 1px 2px rgba(15, 20, 45, 0.05), 0 18px 40px -22px rgba(15, 20, 45, 0.28);
+        --shadow-lg: 0 2px 6px rgba(15, 20, 45, 0.06), 0 40px 80px -40px rgba(39, 34, 120, 0.45);
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --maxw: 1160px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      a {
+        color: var(--brand);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        margin: 0;
+        color: var(--ink);
+      }
+
+      h1 {
+        font-size: clamp(2.35rem, 5.2vw, 4.1rem);
+        font-weight: 800;
+      }
+
+      h2 {
+        font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+        font-weight: 800;
+      }
+
+      h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.86em;
+        background: var(--bg-soft-2);
+        border-radius: 6px;
+        padding: 2px 6px;
+        white-space: nowrap;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: var(--maxw);
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--brand);
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        background: var(--brand);
+        border-radius: 2px;
+      }
+
+      .lead {
+        font-size: clamp(1.05rem, 1.6vw, 1.22rem);
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .section {
+        padding: clamp(64px, 9vw, 116px) 0;
+      }
+
+      .section-head {
+        max-width: 720px;
+        margin-bottom: clamp(32px, 4vw, 56px);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* ───────────────────────── buttons ───────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border-radius: 12px;
+        padding: 14px 22px;
+        font-weight: 700;
+        font-size: 16px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn-primary {
+        background: linear-gradient(180deg, #6366e8 0%, var(--brand) 100%);
+        color: #fff;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 14px 28px -14px rgba(84, 87, 214, 0.85);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        transform: translateY(-1px);
+      }
+
+      .btn-ghost {
+        background: #fff;
+        border-color: var(--line-2);
+        color: var(--ink);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-ghost:hover {
+        border-color: var(--ink-2);
+      }
+
+      .btn[disabled],
+      .btn[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: 0.72;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .btn-sm {
+        padding: 9px 16px;
+        font-size: 14.5px;
+        border-radius: 10px;
+      }
+
+      .btn-note {
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-note::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--amber);
+        flex: none;
+      }
+
+      /* ───────────────────────── nav ───────────────────────── */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: saturate(1.4) blur(14px);
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .nav.is-stuck {
+        border-bottom-color: var(--line);
+        box-shadow: 0 8px 24px -20px rgba(15, 20, 45, 0.5);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        height: 68px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand:hover {
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .nav-links a {
+        color: var(--ink-2);
+      }
+
+      .nav-links a:hover {
+        color: var(--brand);
+        text-decoration: none;
+      }
+
+      .nav-cta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: none;
+      }
+
+      .cta-short {
+        display: none;
+      }
+
+      /* ───────────────────────── hero ───────────────────────── */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(48px, 6vw, 84px) 0 clamp(56px, 7vw, 100px);
+        background:
+          radial-gradient(1100px 560px at 82% -10%, rgba(124, 58, 237, 0.14), transparent 62%),
+          radial-gradient(900px 520px at 8% 12%, rgba(84, 87, 214, 0.13), transparent 60%),
+          linear-gradient(180deg, #fbfbff 0%, #ffffff 100%);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(20, 26, 60, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(20, 26, 60, 0.045) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, transparent 72%);
+        -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, transparent 72%);
+        pointer-events: none;
+      }
+
+      .hero-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        gap: clamp(32px, 5vw, 72px);
+        align-items: center;
+      }
+
+      .hero-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        align-items: flex-start;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--brand-dark);
+        background: #fff;
+        border: 1px solid #d9d9fb;
+        border-radius: 999px;
+        padding: 6px 14px 6px 8px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .pill-dot {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        display: grid;
+        place-items: center;
+        color: var(--brand);
+        font-size: 12px;
+      }
+
+      .hero h1 em {
+        font-style: normal;
+        background: linear-gradient(90deg, var(--brand) 0%, var(--violet) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-top: 4px;
+      }
+
+      .hero-trust {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--ink-2);
+      }
+
+      .hero-trust li {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .tick {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+
+      .tick svg {
+        width: 11px;
+        height: 11px;
+      }
+
+      /* hero visual: browser frame + side panel screenshot */
+      .hero-visual {
+        position: relative;
+      }
+
+      .browser {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        transform: perspective(1600px) rotateY(-4deg) rotateX(1.5deg);
+        transform-origin: left center;
+      }
+
+      .browser-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        background: #f8f9fd;
+      }
+
+      .browser-dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .browser-dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #d6d9e6;
+      }
+
+      .browser-url {
+        flex: 1;
+        margin-left: 10px;
+        font-size: 12.5px;
+        color: var(--faint);
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-family: var(--mono);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .browser-body {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 330px);
+        min-height: 520px;
+      }
+
+      .browser-page {
+        padding: 26px 24px;
+        background: linear-gradient(180deg, #f7f8fd 0%, #eef0f8 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .skeleton {
+        height: 12px;
+        border-radius: 6px;
+        background: #dfe3ef;
+      }
+
+      .skeleton.w40 {
+        width: 40%;
+      }
+
+      .skeleton.w70 {
+        width: 70%;
+      }
+
+      .skeleton.w55 {
+        width: 55%;
+      }
+
+      .skeleton-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .browser-panel {
+        border-left: 1px solid var(--line);
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .browser-panel img {
+        width: 330px;
+        height: auto;
+        display: block;
+      }
+
+      .float-card {
+        position: absolute;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 12px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .float-card small {
+        display: block;
+        font-weight: 500;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .float-a {
+        left: -22px;
+        bottom: 54px;
+      }
+
+      .float-b {
+        right: -10px;
+        top: -18px;
+      }
+
+      .float-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+
+      .float-icon.green {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+
+      .float-icon.amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      /* ───────────────────────── problem ───────────────────────── */
+      .problem {
+        background: var(--bg-soft);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .cards-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 28px 26px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .card p {
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .card-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: var(--brand-soft);
+        color: var(--brand);
+        margin-bottom: 4px;
+      }
+
+      .card-icon.amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .card-icon.red {
+        background: #fde8ea;
+        color: #c2323f;
+      }
+
+      .card-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* ───────────────────────── steps ───────────────────────── */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        counter-reset: step;
+      }
+
+      .step {
+        position: relative;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 30px 26px 26px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .step-num {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 17px;
+        color: #fff;
+        background: linear-gradient(135deg, #6366e8, var(--violet));
+        box-shadow: 0 10px 20px -12px rgba(84, 87, 214, 0.9);
+      }
+
+      .step p {
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .step .snippet {
+        margin-top: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--ink-2);
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        line-height: 1.55;
+        overflow-x: auto;
+        white-space: pre;
+      }
+
+      .snippet .k {
+        color: var(--brand-dark);
+        font-weight: 600;
+      }
+
+      .snippet .c {
+        color: var(--faint);
+      }
+
+      /* ───────────────────────── features ───────────────────────── */
+      .features {
+        background: var(--bg-soft);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .cards-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .feature {
+        display: flex;
+        gap: 16px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 22px 22px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .feature .card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        margin: 0;
+        flex: none;
+      }
+
+      .feature .card-icon svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .feature h3 {
+        font-size: 1.04rem;
+        margin-bottom: 4px;
+      }
+
+      .feature > div {
+        min-width: 0;
+      }
+
+      .feature p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      /* long filenames in code chips must be able to wrap on narrow screens */
+      .feature p code,
+      .card p code {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      /* ───────────────────────── privacy band ───────────────────────── */
+      .privacy {
+        background: var(--night);
+        color: #e9ecf7;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .privacy::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(800px 420px at 90% 0%, rgba(124, 58, 237, 0.22), transparent 60%),
+          radial-gradient(700px 420px at 0% 100%, rgba(84, 87, 214, 0.20), transparent 60%);
+        pointer-events: none;
+      }
+
+      .privacy .wrap {
+        position: relative;
+      }
+
+      .privacy h2,
+      .privacy h3 {
+        color: #fff;
+      }
+
+      .privacy .lead {
+        color: #b3bad2;
+      }
+
+      .privacy .eyebrow {
+        color: #a5a3ff;
+      }
+
+      .privacy .eyebrow::before {
+        background: #a5a3ff;
+      }
+
+      .privacy-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 26px;
+        margin-top: 12px;
+      }
+
+      .privacy-card {
+        background: var(--night-2);
+        border: 1px solid var(--night-line);
+        border-radius: var(--radius);
+        padding: 28px 26px;
+      }
+
+      .privacy-card h3 {
+        font-size: 1.1rem;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .privacy-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .privacy-list li {
+        display: flex;
+        gap: 12px;
+        font-size: 15.5px;
+        line-height: 1.5;
+        color: #c9cfe3;
+      }
+
+      .privacy-list strong {
+        color: #fff;
+        font-weight: 650;
+      }
+
+      .privacy-list .tick {
+        background: rgba(61, 220, 151, 0.16);
+        color: #3ddc97;
+        margin-top: 3px;
+      }
+
+      .privacy-list .cross {
+        background: rgba(255, 123, 136, 0.14);
+        color: #ff9aa5;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        margin-top: 3px;
+      }
+
+      .privacy-list .cross svg {
+        width: 10px;
+        height: 10px;
+      }
+
+      .privacy code {
+        background: rgba(255, 255, 255, 0.08);
+        color: #dfe3f7;
+      }
+
+      .local-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 26px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: rgba(61, 220, 151, 0.12);
+        border: 1px solid rgba(61, 220, 151, 0.35);
+        color: #7ff0bd;
+        font-weight: 700;
+        font-size: 14.5px;
+      }
+
+      /* ───────────────────────── pricing ───────────────────────── */
+      .pricing-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        margin-bottom: 26px;
+      }
+
+      .price-card {
+        border-radius: var(--radius);
+        padding: 30px 28px;
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .price-card.pro {
+        border-color: #d9c9f7;
+        background: linear-gradient(180deg, #fbf8ff 0%, #ffffff 60%);
+        box-shadow: var(--shadow);
+        position: relative;
+      }
+
+      .ribbon {
+        position: absolute;
+        top: 22px;
+        right: 22px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--amber);
+        background: var(--amber-soft);
+        border-radius: 999px;
+        padding: 5px 11px;
+      }
+
+      .price-name {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--ink);
+      }
+
+      .price-line {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .price-amount {
+        font-size: 2.9rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      .price-per {
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .price-was {
+        color: var(--faint);
+        text-decoration: line-through;
+        font-weight: 600;
+      }
+
+      .price-desc {
+        color: var(--muted);
+        font-size: 15.5px;
+      }
+
+      .price-card .btn {
+        margin-top: 6px;
+        width: 100%;
+      }
+
+      .plan-note {
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .compare-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        background: #fff;
+      }
+
+      table.compare {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 620px;
+        font-size: 15.5px;
+      }
+
+      .compare th,
+      .compare td {
+        padding: 14px 20px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .compare thead th {
+        background: var(--bg-soft);
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .compare th:nth-child(2),
+      .compare td:nth-child(2),
+      .compare th:nth-child(3),
+      .compare td:nth-child(3) {
+        text-align: center;
+        width: 150px;
+      }
+
+      .compare tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .compare td:first-child {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .compare .yes {
+        color: var(--ok);
+        font-weight: 800;
+      }
+
+      .compare .no {
+        color: var(--faint);
+      }
+
+      .compare .pro-col {
+        background: #fcfaff;
+      }
+
+      .compare .soon {
+        color: var(--amber);
+        font-weight: 700;
+        font-size: 13.5px;
+      }
+
+      /* ───────────────────────── faq ───────────────────────── */
+      .faq {
+        background: var(--bg-soft);
+        border-top: 1px solid var(--line);
+      }
+
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 860px;
+      }
+
+      details.faq-item {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 0 22px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      details.faq-item summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 19px 34px 19px 0;
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+        position: relative;
+      }
+
+      details.faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.faq-item summary::after {
+        content: "+";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 24px;
+        font-weight: 400;
+        color: var(--brand);
+        line-height: 1;
+      }
+
+      details.faq-item[open] summary::after {
+        content: "–";
+      }
+
+      details.faq-item .faq-a {
+        padding: 0 0 20px;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.62;
+      }
+
+      details.faq-item .faq-a p + p {
+        margin-top: 10px;
+      }
+
+      /* ───────────────────────── final cta ───────────────────────── */
+      .final {
+        padding: clamp(64px, 8vw, 110px) 0;
+      }
+
+      .final-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        background: linear-gradient(135deg, #23245c 0%, #3d2a8a 55%, #5b34b8 100%);
+        color: #fff;
+        padding: clamp(36px, 5vw, 64px);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        align-items: flex-start;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .final-card::before {
+        content: "";
+        position: absolute;
+        right: -80px;
+        top: -80px;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 62%);
+      }
+
+      .final-card h2 {
+        color: #fff;
+        max-width: 640px;
+      }
+
+      .final-card p {
+        color: #cfd0f5;
+        max-width: 620px;
+        font-size: 1.1rem;
+      }
+
+      .final-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        position: relative;
+      }
+
+      .final .btn-ghost {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.28);
+        color: #fff;
+      }
+
+      .final .btn-note {
+        color: #cfd0f5;
+      }
+
+      /* ───────────────────────── footer ───────────────────────── */
+      footer.site {
+        border-top: 1px solid var(--line);
+        padding: 44px 0 56px;
+        background: #fff;
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+
+      .footer-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 28px;
+        align-items: flex-start;
+      }
+
+      .footer-brand {
+        max-width: 340px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        font-weight: 600;
+      }
+
+      .footer-links a {
+        color: var(--ink-2);
+      }
+
+      .footer-legal {
+        margin-top: 30px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--faint);
+        line-height: 1.6;
+      }
+
+      /* ───────────────────────── responsive ───────────────────────── */
+      @media (max-width: 1020px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .browser {
+          transform: none;
+        }
+
+        .browser-body {
+          grid-template-columns: 1fr 300px;
+        }
+
+        .browser-panel img {
+          width: 300px;
+        }
+
+        .float-a {
+          left: 12px;
+        }
+
+        .float-b {
+          right: 12px;
+        }
+
+        .nav-links {
+          display: none;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .cards-3,
+        .steps,
+        .cards-2,
+        .privacy-grid,
+        .pricing-cards {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          padding-top: 36px;
+        }
+
+        .float-card {
+          display: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          font-size: 16px;
+        }
+
+        .wrap {
+          padding: 0 18px;
+        }
+
+        .browser-body {
+          grid-template-columns: 1fr;
+          min-height: 0;
+        }
+
+        .browser-page {
+          display: none;
+        }
+
+        .browser-panel {
+          border-left: none;
+        }
+
+        .browser-panel img {
+          width: 100%;
+        }
+
+        .hero-actions .btn {
+          width: 100%;
+        }
+
+        .nav-cta .btn {
+          padding: 8px 12px;
+          font-size: 13px;
+        }
+
+        .nav-cta .cta-long {
+          display: none;
+        }
+
+        .nav-cta .cta-short {
+          display: inline;
+        }
+
+        .nav-inner {
+          gap: 10px;
+        }
+
+        .brand {
+          font-size: 16px;
+          gap: 8px;
+          min-width: 0;
+        }
+
+        .brand span {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .compare th,
+        .compare td {
+          padding: 12px 14px;
+        }
+
+        .final-card {
+          border-radius: 20px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ══════════════════════════ NAV ══════════════════════════ -->
+    <header class="nav" id="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#top" aria-label="ElevenArchive home">
+          <img src="assets/icon-64.png" alt="" width="34" height="34" />
+          <span>ElevenArchive<span class="brand-long"></span></span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="nav-cta">
+          <button class="btn btn-primary btn-sm" type="button" data-cta="cws-pending" aria-disabled="true" title="ElevenArchive launches on the Chrome Web Store soon — no install or payment is live yet.">
+            <span class="cta-long">Chrome Web Store — soon</span><span class="cta-short">Coming soon</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ══════════════════════════ HERO ══════════════════════════ -->
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <span class="pill"><span class="pill-dot">★</span> Chrome extension for ElevenLabs creators</span>
+            <h1>Back up your entire ElevenLabs library <em>in one click.</em></h1>
+            <p class="lead">
+              ElevenArchive exports your TTS and Voice Changer generations — audio, script, voice, model and settings —
+              straight to your computer as a ZIP or one file at a time. No servers. No account. 100% local.
+            </p>
+            <div class="hero-actions">
+              <button
+                class="btn btn-primary"
+                type="button"
+                data-cta="cws-pending"
+                aria-disabled="true"
+                title="Launching soon on the Chrome Web Store"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11 4h2v9.17l3.09-3.08 1.41 1.41L12 17l-5.5-5.5 1.41-1.41L11 13.17V4Zm-6 14h14v2H5v-2Z"/></svg>
+                Coming soon to Chrome Web Store
+              </button>
+              <a class="btn btn-ghost" href="#how">See how it works</a>
+            </div>
+            <p class="btn-note">No install link or checkout is live yet — this is the pre-launch page.</p>
+            <ul class="hero-trust">
+              <li><span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>100% local</li>
+              <li><span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>Free plan, no credit card</li>
+              <li><span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>Official ElevenLabs API only</li>
+            </ul>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="browser">
+              <div class="browser-bar">
+                <span class="browser-dots"><span></span><span></span><span></span></span>
+                <span class="browser-url">elevenlabs.io/app/speech-synthesis</span>
+              </div>
+              <div class="browser-body">
+                <div class="browser-page">
+                  <div class="skeleton w40"></div>
+                  <div class="skeleton-card">
+                    <div class="skeleton w70"></div>
+                    <div class="skeleton w55"></div>
+                    <div class="skeleton w40"></div>
+                  </div>
+                  <div class="skeleton-card">
+                    <div class="skeleton w55"></div>
+                    <div class="skeleton w70"></div>
+                  </div>
+                  <div class="skeleton-card">
+                    <div class="skeleton w40"></div>
+                    <div class="skeleton w55"></div>
+                  </div>
+                </div>
+                <div class="browser-panel">
+                  <img src="assets/sidepanel-light.png" alt="" width="660" height="1414" loading="eager" />
+                </div>
+              </div>
+            </div>
+            <div class="float-card float-a">
+              <span class="float-icon green"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>
+              <span>46 items scanned<small>3 pages · cursor paginated</small></span>
+            </div>
+            <div class="float-card float-b">
+              <span class="float-icon amber"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 2.5L17.5 8H14V4.5ZM8 13h8v2H8v-2Zm0 4h8v2H8v-2Z"/></svg></span>
+              <span>manifest.csv + .json<small>every voice, model &amp; setting</small></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════ PROBLEM ══════════════════════════ -->
+      <section class="section problem" id="problem">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">The pain</span>
+            <h2>Your generation history was never built to be an archive.</h2>
+            <p class="lead">
+              ElevenLabs' history is a scrolling feed, not a backup. When you need last month's narration for a client
+              edit — or your whole library before a plan change — here is what you are up against.
+            </p>
+          </div>
+          <div class="cards-3">
+            <article class="card">
+              <span class="card-icon red" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 14.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4Zm1-4.2h-2V6.5h2V12Z"/></svg>
+              </span>
+              <h3>No select-all. Ever.</h3>
+              <p>
+                Every clip is its own download click. Export 150 lines for a podcast season and you get 150 clicks, 150
+                file dialogs and a folder full of <code>audio (1).mp3</code>.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card-icon amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2Zm3 5h10v2H7V9Zm0 4h7v2H7v-2Z"/></svg>
+              </span>
+              <h3>The script and settings are gone.</h3>
+              <p>
+                A downloaded MP3 has no idea which voice, model, stability or style made it. The prompt stays behind in
+                the app — and so does everything you need to regenerate a take.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18v14H3V5Zm2 2v10h14V7H5Zm2 2h10v2H7V9Zm0 4h7v2H7v-2Z"/></svg>
+              </span>
+              <h3>SFX &amp; Music aren't in the API.</h3>
+              <p>
+                ElevenLabs' API docs are explicit: <strong>Music and Sound Effects generations are not returned</strong> by
+                the history API. Any “full backup” script that only uses the API cannot see them.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════ HOW IT WORKS ══════════════════════════ -->
+      <section class="section" id="how">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">How it works</span>
+            <h2>Three steps. Then your library lives on your disk.</h2>
+            <p class="lead">
+              ElevenArchive is a side panel for Chrome. It talks to two documented, read-only ElevenLabs endpoints and
+              nothing else.
+            </p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <span class="step-num">1</span>
+              <h3>Paste a restricted API key</h3>
+              <p>
+                Create a key in ElevenLabs with a single permission — <code>speech_history_read</code>. It is stored only
+                in <code>chrome.storage.local</code> and sent only to <code>api.elevenlabs.io</code>. The panel shows the
+                last four characters and nothing more.
+              </p>
+              <div class="snippet">
+<span class="c"># ElevenLabs → Developers → API Keys</span>
+Restrict Key: <span class="k">on</span>
+Permission:   <span class="k">speech_history_read</span>
+Stored in:    chrome.storage.local</div>
+            </article>
+            <article class="step">
+              <span class="step-num">2</span>
+              <h3>Scan your whole history</h3>
+              <p>
+                Not just the rows on screen. ElevenArchive walks every page of <code>GET /v1/history</code> with cursor
+                pagination, normalizing text, voice, model, source and settings — then lets you filter by type, voice,
+                model, date or keyword.
+              </p>
+              <div class="snippet">
+GET /v1/history?page_size=100
+  &amp;start_after_history_item_id=<span class="k">…</span>
+→ 46 items · 3 pages · TTS 37 · Voice 9</div>
+            </article>
+            <article class="step">
+              <span class="step-num">3</span>
+              <h3>Export a ZIP or single files</h3>
+              <p>
+                Multiple items come back as one ZIP from <code>POST /v1/history/download</code>; single item saves land
+                with safe, readable names. Every export also writes a <code>.txt</code> sidecar and
+                <code>manifest.csv</code> + <code>manifest.json</code> — and the local ledger remembers what is saved.
+              </p>
+              <div class="snippet">
+ElevenArchive/tts/2026-12/
+  <span class="k">2026-12-31_rachel_episode-41_a1b2c3.mp3</span>
+  <span class="k">2026-12-31_rachel_episode-41_a1b2c3.txt</span>
+ElevenArchive/manifests/
+  <span class="k">2026-12-31_221530_manifest.csv</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════ FEATURES ══════════════════════════ -->
+      <section class="section features" id="features">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Features</span>
+            <h2>Built for people with hundreds of generations.</h2>
+          </div>
+          <div class="cards-2">
+            <article class="feature">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg></span>
+              <div>
+                <h3>Type tabs, search and filters</h3>
+                <p>TTS, Voice Changer, SFX and Music tabs with live counts. Search the script, voice or model; narrow by voice, model or date range.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-2.05-4.95L14 10h7V3l-2.6 2.6A8.97 8.97 0 0 0 12 3Zm-1 5h2v4.6l3 1.8-1 1.7-4-2.4V8Z"/></svg></span>
+              <div>
+                <h3>Incremental by default</h3>
+                <p>A local ledger remembers every saved history item ID. Re-running skips duplicates and the “New only” toggle shows just what has changed.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="card-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm-3 7h-2.6l1.1 1.1-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4 1.1-1.1H7v-2h2.6L8.5 10l1.4-1.4L12 10.6l2.1-2 1.4 1.4-1.1 1.1H17v2Z"/></svg></span>
+              <div>
+                <h3>ZIP batches</h3>
+                <p>Select 5 or 50 items and get one ZIP straight from the official download endpoint — no local re-encoding, no quality loss.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg></span>
+              <div>
+                <h3>MP3 or WAV</h3>
+                <p>Keep the default MP3, or ask ElevenLabs to transcode to WAV per export when your editor needs uncompressed audio.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm-1 15H8v-2h5v2Zm3-4H8v-2h8v2Zm0-4h-3V4.5L16 8v1Z"/></svg></span>
+              <div>
+                <h3>Manifests you can open in Excel</h3>
+                <p>Every export writes manifest.csv (UTF-8 BOM, formula-safe) and manifest.json with id, type, date, voice, model, characters, settings, file and full text.</p>
+              </div>
+            </article>
+            <article class="feature">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Z"/></svg></span>
+              <div>
+                <h3>Readable, collision-proof filenames</h3>
+                <p><code>2026-12-31_rachel_episode-41-intro_a1b2c3.mp3</code> — date, voice, script slug and a short ID, sanitized for Windows, macOS and Linux.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════ PRIVACY ══════════════════════════ -->
+      <section class="section privacy" id="privacy">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Privacy first</span>
+            <h2>100% Local &amp; Privacy-First.</h2>
+            <p class="lead">
+              ElevenArchive has no backend. No account, no analytics, no telemetry, no cloud sync. Your audio, your
+              scripts and your API key never leave your browser — except for the official calls to ElevenLabs itself.
+            </p>
+          </div>
+
+          <div class="privacy-grid">
+            <div class="privacy-card">
+              <h3>
+                <span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>
+                What ElevenArchive does
+              </h3>
+              <ul class="privacy-list">
+                <li><span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Stores your API key in <code>chrome.storage.local</code> on this device only. The panel UI never receives the key back — only its last 4 characters.</span></li>
+                <li><span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Talks to <strong>one host</strong>: <code>api.elevenlabs.io</code> — <code>GET /v1/history</code> and <code>POST /v1/history/download</code>.</span></li>
+                <li><span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Asks for the minimum permissions: <code>sidePanel</code>, <code>storage</code>, <code>downloads</code>, <code>activeTab</code>. No <code>&lt;all_urls&gt;</code>, no content scripts running on other sites.</span></li>
+                <li><span class="tick"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Saves files straight into your local Downloads folder through Chrome's own downloads API, with a structured folder path.</span></li>
+              </ul>
+            </div>
+
+            <div class="privacy-card">
+              <h3>
+                <span class="cross"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z"/></svg></span>
+                What it never does
+              </h3>
+              <ul class="privacy-list">
+                <li><span class="cross"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z"/></svg></span><span>Upload your audio, text or key to any server — there is no server to upload to.</span></li>
+                <li><span class="cross"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z"/></svg></span><span>Generate audio, spend your credits, or click upgrade / billing prompts.</span></li>
+                <li><span class="cross"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z"/></svg></span><span>Bypass paid download locks, watermarks, voice-slot limits or free-tier caps.</span></li>
+                <li><span class="cross"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z"/></svg></span><span>Capture or record audio streams, or export voice clones (ElevenLabs doesn't allow it — neither do we).</span></li>
+                <li><span class="cross"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z"/></svg></span><span>Touch anyone else's account, library or voice.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="local-badge">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 8V6a3 3 0 1 1 6 0v3H9Z"/></svg>
+            Zero external requests besides api.elevenlabs.io · verifiable in DevTools → Network
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════ PRICING ══════════════════════════ -->
+      <section class="section" id="pricing">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Pricing</span>
+            <h2>A free plan that is a real tool. Pro only lifts the batch cap.</h2>
+            <p class="lead">
+              ElevenArchive is a one-time-cost product: there is no server behind it, so there is no plan that meters
+              your usage beyond a fair daily batch limit on the free tier.
+            </p>
+          </div>
+
+          <div class="pricing-cards">
+            <div class="price-card">
+              <span class="price-name">Free</span>
+              <div class="price-line">
+                <span class="price-amount">$0</span>
+                <span class="price-per">forever</span>
+              </div>
+              <p class="price-desc">
+                Scan your whole history, save single items with sidecars, export manifests, filter and search — plus
+                <strong>10 batch items per day</strong> (ZIP or multi-file). Resets at local midnight.
+              </p>
+              <button class="btn btn-ghost" type="button" data-checkout="pending" aria-disabled="true" title="Available when ElevenArchive launches on the Chrome Web Store">
+                Start free at launch
+              </button>
+              <p class="plan-note">No account · No card · No telemetry</p>
+            </div>
+
+            <div class="price-card pro">
+              <span class="ribbon">Launch price</span>
+              <span class="price-name">Pro</span>
+              <div class="price-line">
+                <span class="price-amount">$9</span>
+                <span class="price-per">/ month</span>
+                <span class="price-per">or</span>
+                <span class="price-amount">$39</span>
+                <span class="price-per">lifetime</span>
+                <span class="price-was">$49</span>
+              </div>
+              <p class="price-desc">
+                <strong>Unlimited batch exports</strong> — ZIP as many items as you like, every day. Everything in Free,
+                plus priority support and early access to the SFX &amp; Music web-session exporter when it ships.
+              </p>
+              <button class="btn btn-primary" type="button" data-checkout="pending" aria-disabled="true" title="Checkout opens at launch — nothing is charged today">
+                Reserve Pro — $39 launch lifetime
+              </button>
+              <p class="plan-note">14-day refund once payments are live · one-time lifetime price, no subscription</p>
+            </div>
+          </div>
+
+          <div class="p-cta-note" aria-live="polite" style="margin: 0 0 22px; font-size: 14px; color: var(--muted); text-align: center;">
+            Checkout is <strong>not live yet</strong>. No payment button on this page charges anything — payments open
+            with the Chrome Web Store launch.
+          </div>
+
+          <div class="compare-wrap">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Free</th>
+                  <th scope="col" class="pro-col">Pro</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scan full history (every page)</td>
+                  <td class="yes">✓</td>
+                  <td class="yes pro-col">✓</td>
+                </tr>
+                <tr>
+                  <td>Type tabs, search &amp; filters (voice, model, date)</td>
+                  <td class="yes">✓</td>
+                  <td class="yes pro-col">✓</td>
+                </tr>
+                <tr>
+                  <td>Single item save + <code>.txt</code> sidecar</td>
+                  <td class="yes">Unlimited</td>
+                  <td class="yes pro-col">Unlimited</td>
+                </tr>
+                <tr>
+                  <td>manifest.csv + manifest.json per export</td>
+                  <td class="yes">✓</td>
+                  <td class="yes pro-col">✓</td>
+                </tr>
+                <tr>
+                  <td>Duplicate-proof local ledger · “New only”</td>
+                  <td class="yes">✓</td>
+                  <td class="yes pro-col">✓</td>
+                </tr>
+                <tr>
+                  <td>WAV output option</td>
+                  <td class="yes">✓</td>
+                  <td class="yes pro-col">✓</td>
+                </tr>
+                <tr>
+                  <td><strong>Batch export</strong> (ZIP or many files)</td>
+                  <td><strong>10 items / day</strong></td>
+                  <td class="pro-col yes"><strong>Unlimited</strong></td>
+                </tr>
+                <tr>
+                  <td>SFX &amp; Music (ElevenLabs web session)</td>
+                  <td class="soon">Planned</td>
+                  <td class="soon pro-col">Planned · early access</td>
+                </tr>
+                <tr>
+                  <td>Priority support &amp; early features</td>
+                  <td class="no">—</td>
+                  <td class="yes pro-col">✓</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════ FAQ ══════════════════════════ -->
+      <section class="section faq" id="faq">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">FAQ</span>
+            <h2>Questions, answered honestly.</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Is my data or API key sent anywhere?</summary>
+              <div class="faq-a">
+                <p>
+                  No. ElevenArchive has no backend, no analytics and no telemetry. Your API key is kept in
+                  <code>chrome.storage.local</code> on your computer and is sent only to <code>api.elevenlabs.io</code> as
+                  the <code>xi-api-key</code> header of the two read-only requests it makes. The panel interface never
+                  receives the key back — only its last four characters.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Could using ElevenArchive put my ElevenLabs account at risk?</summary>
+              <div class="faq-a">
+                <p>
+                  ElevenArchive only calls documented endpoints with your own restricted API key, at a human pace, with
+                  exponential backoff when ElevenLabs rate-limits requests. It does not automate UI clicks, scrape other
+                  accounts, bypass paid download locks or work around plan limits.
+                </p>
+                <p>
+                  Use a restricted key with just <code>speech_history_read</code> enabled, so the key can do nothing
+                  else by design.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Why can't I see my Sound Effects or Music generations?</summary>
+              <div class="faq-a">
+                <p>
+                  Because ElevenLabs' public API does not return them. The official docs for <code>GET /v1/history</code>
+                  say: “Music and SFX generations are not included and cannot currently be retrieved via the API.”
+                  ElevenArchive will not fake that data.
+                </p>
+                <p>
+                  The plan is a web-session adapter: while you are on your own ElevenLabs tab, it replays the same
+                  official download request your browser would make, for your own item, and saves the file locally. It
+                  is <strong>not shipped yet</strong> — we will only enable it after verifying the exact requests against a
+                  real account and confirming it stays within ElevenLabs' terms.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Which audio formats can I export?</summary>
+              <div class="faq-a">
+                <p>
+                  MP3 by default, or WAV when you pick it in Settings — the WAV transcode is done by ElevenLabs' own
+                  download endpoint (<code>output_format: "wav"</code>). Originals are never re-encoded locally, so there is
+                  no quality loss.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>What do I actually get in my Downloads folder?</summary>
+              <div class="faq-a">
+                <p>
+                  A tidy tree: <code>ElevenArchive/{type}/{YYYY-MM}/</code> for single files, with names like
+                  <code>2026-12-31_rachel_episode-41-intro_a1b2c3.mp3</code> and a matching <code>.txt</code> sidecar holding
+                  the script, voice, model and settings. Batches add <code>batches/*.zip</code> and
+                  <code>manifests/manifest.csv</code> + <code>manifest.json</code>.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>What is the difference between Free and Pro?</summary>
+              <div class="faq-a">
+                <p>
+                  Free includes the full scanner, filters, unlimited single-file saves, sidecars and manifests, and 10
+                  batch items per day (ZIP or multi-file). Pro removes the batch cap entirely: unlimited batch exports
+                  every day for $9/month or a $39 launch lifetime price (regular $49).
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Do I need a paid ElevenLabs plan?</summary>
+              <div class="faq-a">
+                <p>
+                  No. ElevenArchive only asks that you can create an API key in your ElevenLabs account with the
+                  <code>speech_history_read</code> permission. Which ElevenLabs plan you are on is between you and them —
+                  ElevenArchive never tries to change it.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Is there a Chrome Web Store listing yet? How do I pay?</summary>
+              <div class="faq-a">
+                <p>
+                  Not yet. ElevenArchive is in its final pre-launch build. This page is here to explain the product and
+                  collect early interest; no button on it takes a payment or installs anything. When the extension goes
+                  live on the Chrome Web Store, the install link and Pro checkout (Polar/Dodo) will appear here.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Does it work in Edge, Brave or Firefox?</summary>
+              <div class="faq-a">
+                <p>
+                  It is built on Chrome Manifest V3 with the Side Panel API (Chrome 116+). Chromium browsers that support
+                  the side panel are expected to work; Chrome is the officially supported browser. Firefox does not
+                  support Chrome's side panel API, so it is out of scope for v1.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════ FINAL CTA ══════════════════════════ -->
+      <section class="final">
+        <div class="wrap">
+          <div class="final-card">
+            <h2>Your next hundred generations deserve a backup, not a scroll.</h2>
+            <p>
+              ElevenArchive launches soon on the Chrome Web Store. Free plan included. Nothing to install or pay until
+              then.
+            </p>
+            <div class="final-actions">
+              <button class="btn btn-primary" type="button" data-cta="cws-pending" aria-disabled="true" title="Launching soon on the Chrome Web Store">
+                Coming soon to Chrome Web Store
+              </button>
+              <a class="btn btn-ghost" href="#pricing">See pricing</a>
+              <span class="btn-note">Checkout opens at launch — no payment today</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+    <footer class="site">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="#top" aria-label="ElevenArchive">
+              <img src="assets/icon-64.png" alt="" width="30" height="30" />
+              <span>ElevenArchive</span>
+            </a>
+            <p>A local-first backup and batch export tool for your own ElevenLabs generations. Chrome · Manifest V3 · 100% local.</p>
+          </div>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="#how">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms</a>
+          </nav>
+        </div>
+        <div class="footer-legal">
+          <p>
+            ElevenArchive is an independent product and is not affiliated with, endorsed by, or sponsored by ElevenLabs.
+            ElevenLabs is a trademark of its respective owner. ElevenArchive only accesses the account you connect, using
+            the official public API and (once verified) the official download links your own session already uses; it does
+            not remove watermarks, unlock paid features, or export voice clones.
+          </p>
+          <p style="margin-top: 8px">© 2027 ElevenArchive. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ══════════════════════════ STRUCTURED DATA ══════════════════════════ -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "ElevenArchive",
+        "url": "https://superlaja50.github.io/elevenarchive/",
+        "alternateName": "ElevenArchive — ElevenLabs Library Backup & Batch Export",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Chrome 116+ (Manifest V3, Side Panel API)",
+        "description": "A 100% local Chrome extension that backs up your own ElevenLabs generation history (TTS and Voice Changer) to your computer — ZIP or individual files with text, voice, model and settings, plus manifest.csv, manifest.json and .txt sidecars.",
+        "softwareVersion": "0.2.0",
+        "isAccessibleForFree": true,
+        "offers": [
+          { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "Scan full history, unlimited single saves, 10 batch items per day." },
+          { "@type": "Offer", "name": "Pro — Monthly", "price": "9", "priceCurrency": "USD", "description": "Unlimited batch exports, priority support." },
+          { "@type": "Offer", "name": "Pro — Launch Lifetime", "price": "39", "priceCurrency": "USD", "description": "One-time lifetime purchase; regular price $49." }
+        ],
+        "featureList": [
+          "Full-history scan with cursor pagination (GET /v1/history)",
+          "Batch ZIP export (POST /v1/history/download)",
+          "TTS, Voice Changer, SFX and Music tabs with counts",
+          "Search, voice/model/date filters",
+          "Duplicate-proof local ledger with New only mode",
+          "manifest.csv, manifest.json and .txt sidecars",
+          "MP3 or WAV output",
+          "100% local — no servers, no telemetry"
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is my data or API key sent anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. ElevenArchive has no backend, no analytics and no telemetry. Your API key is kept in chrome.storage.local on your computer and is sent only to api.elevenlabs.io as the xi-api-key header of the two read-only requests it makes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Could using ElevenArchive put my ElevenLabs account at risk?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ElevenArchive only calls documented endpoints with your own restricted API key, at a human pace, with exponential backoff when rate-limited. It does not automate UI clicks, scrape other accounts, bypass paid download locks or work around plan limits. Use a restricted key with only speech_history_read enabled."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why can't I see my Sound Effects or Music generations?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ElevenLabs' public API does not return Music or Sound Effects generations in GET /v1/history. A web-session adapter that replays the official download request from your own session is planned but not shipped yet; it will only be enabled after verifying the requests against a real account."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which audio formats can I export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "MP3 by default, or WAV via ElevenLabs' own download endpoint (output_format wav). Files are never re-encoded locally, so there is no quality loss."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What do I actually get in my Downloads folder?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "An ElevenArchive/{type}/{YYYY-MM}/ folder for single files named date_voice_titleslug_shortid.mp3 with a matching .txt sidecar, plus batches/*.zip and manifests/manifest.csv and manifest.json for batch exports."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between Free and Pro?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Free includes the full scanner, filters, unlimited single-file saves, sidecars and manifests, and 10 batch items per day. Pro removes the batch cap for $9/month or a $39 launch lifetime price (regular $49)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need a paid ElevenLabs plan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. You only need to be able to create an API key in your ElevenLabs account with the speech_history_read permission. ElevenArchive never changes your ElevenLabs plan."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a Chrome Web Store listing yet? How do I pay?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not yet. ElevenArchive is in its pre-launch build. No button on this page takes a payment or installs anything; the install link and Pro checkout open with the Chrome Web Store launch."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work in Edge, Brave or Firefox?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is built on Chrome Manifest V3 with the Side Panel API (Chrome 116+). Chromium browsers with side panel support are expected to work and Chrome is the officially supported browser. Firefox does not support Chrome's side panel API."
+            }
+          }
+        ]
+      }
+    </script>
+
+    <script>
+      // Small, dependency-free page behaviour: sticky-nav shadow + honest handling
+      // of pre-launch buttons (none of them installs, pays or submits anything).
+      (function () {
+        var nav = document.getElementById("nav");
+        var onScroll = function () {
+          if (window.scrollY > 8) nav.classList.add("is-stuck");
+          else nav.classList.remove("is-stuck");
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        document.querySelectorAll('[data-checkout="pending"], [data-cta="cws-pending"]').forEach(function (btn) {
+          btn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            var target = document.getElementById("pricing");
+            if (btn.getAttribute("data-cta") === "cws-pending" && target) {
+              target.scrollIntoView({ behavior: "smooth" });
+            } else {
+              btn.blur();
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

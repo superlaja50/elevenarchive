@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — ElevenArchive</title>
+    <meta name="description" content="ElevenArchive privacy policy: the extension is 100% local, stores your API key in chrome.storage.local only, and sends data only to api.elevenlabs.io." />
+    <link rel="canonical" href="https://superlaja50.github.io/elevenarchive/privacy.html" />
+    <link rel="icon" type="image/png" href="assets/icon-64.png" />
+    <style>
+      :root {
+        --ink: #0d1120;
+        --ink-2: #2a3145;
+        --muted: #5b6479;
+        --bg: #ffffff;
+        --bg-soft: #f5f6fb;
+        --line: #e4e7f1;
+        --brand: #5457d6;
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16.5px; line-height: 1.68; -webkit-font-smoothing: antialiased; }
+      a { color: var(--brand); }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #eef0f9; border-radius: 5px; padding: 1px 5px; }
+      .wrap { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+      header { border-bottom: 1px solid var(--line); }
+      .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); text-decoration: none; }
+      .brand img { width: 30px; height: 30px; border-radius: 8px; }
+      .back { font-size: 14.5px; font-weight: 600; text-decoration: none; }
+      main { padding: 44px 0 72px; }
+      h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.12; margin: 0 0 8px; }
+      .meta { color: var(--muted); font-size: 14.5px; margin: 0 0 30px; }
+      h2 { font-size: 1.2rem; letter-spacing: -0.01em; margin: 34px 0 10px; }
+      p, li { color: var(--ink-2); }
+      ul { padding-left: 22px; }
+      li { margin-bottom: 6px; }
+      .summary { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin: 0 0 12px; }
+      .summary strong { color: var(--ink); }
+      table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; }
+      th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+      th { background: var(--bg-soft); }
+      footer { border-top: 1px solid var(--line); padding: 26px 0 44px; color: var(--muted); font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="index.html"><img src="assets/icon-64.png" alt="" /> ElevenArchive</a>
+        <a class="back" href="index.html">← Back to ElevenArchive</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <h1>Privacy Policy</h1>
+      <p class="meta">Last updated: December 31, 2026 · Applies to the ElevenArchive Chrome extension (v0.2.0+) and this website.</p>
+
+      <div class="summary">
+        <strong>The short version:</strong> ElevenArchive runs entirely in your browser. We do not operate a server,
+        we have no account system, and we collect nothing about you. Your API key stays in
+        <code>chrome.storage.local</code> on your device. The only network requests the extension makes go to
+        <code>api.elevenlabs.io</code> using your own API key. This website has no analytics, cookies or third-party
+        scripts.
+      </div>
+
+      <h2>1. What ElevenArchive is</h2>
+      <p>
+        ElevenArchive is a Chrome extension (Manifest V3, side panel) that helps you save a local copy of your own
+        ElevenLabs generation history — audio files plus their text, voice, model and settings — to your computer's
+        Downloads folder.
+      </p>
+
+      <h2>2. Data the extension stores on your device</h2>
+      <table>
+        <thead>
+          <tr><th>Stored item</th><th>Where</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ElevenLabs API key</td><td><code>chrome.storage.local</code></td><td>To call ElevenLabs on your behalf with your key. Never returned to the panel UI (only the last 4 characters are shown) and never sent anywhere except <code>api.elevenlabs.io</code>.</td></tr>
+          <tr><td>Settings (audio format, save folder name, sidecar toggle)</td><td><code>chrome.storage.local</code></td><td>To remember your export preferences.</td></tr>
+          <tr><td>Local ledger (history item IDs you already saved, file paths, byte sizes, timestamps)</td><td><code>chrome.storage.local</code></td><td>To prevent duplicate downloads and power the “New only” filter.</td></tr>
+          <tr><td>Daily batch counter</td><td><code>chrome.storage.local</code></td><td>To enforce the Free plan's 10 batch items per day.</td></tr>
+        </tbody>
+      </table>
+      <p>This data stays on your computer. You can erase it at any time by removing the extension, or from the panel's Settings (“Remove key”, “Reset ledger”).</p>
+
+      <h2>3. Network requests the extension makes</h2>
+      <ul>
+        <li><code>GET https://api.elevenlabs.io/v1/history</code> — lists your own generated items (paginated).</li>
+        <li><code>POST https://api.elevenlabs.io/v1/history/download</code> — returns the audio or ZIP for the item IDs you selected.</li>
+      </ul>
+      <p>
+        Both requests carry your API key in the <code>xi-api-key</code> header and go directly from your browser to
+        ElevenLabs. ElevenLabs' handling of those requests is governed by ElevenLabs' own privacy policy and terms.
+        The extension does not contact any other host, does not load remote code, and contains no advertising or
+        analytics SDKs.
+      </p>
+      <p>
+        Future versions may add an opt-in SFX &amp; Music exporter that reads your own logged-in ElevenLabs web session;
+        it will be documented in this policy before it ships and will only call the official download link your
+        browser would already use.
+      </p>
+
+      <h2>4. Permissions and why they are needed</h2>
+      <ul>
+        <li><strong>sidePanel</strong> — the whole interface lives in Chrome's side panel.</li>
+        <li><strong>storage</strong> — to keep the key, settings, ledger and daily counter locally.</li>
+        <li><strong>downloads</strong> — to save audio files, sidecars and manifests into your Downloads folder.</li>
+        <li><strong>activeTab</strong> — to know whether the page in front of you is elevenlabs.io (so the panel can show context for the planned SFX/Music adapter). Nothing is read from or injected into the page.</li>
+        <li><strong>host permission <code>https://api.elevenlabs.io/*</code></strong> — the single host the extension talks to.</li>
+      </ul>
+
+      <h2>5. What we never do</h2>
+      <ul>
+        <li>We do not collect, sell, rent or share personal data — we have no server to collect it on.</li>
+        <li>We do not upload your audio, scripts or API key anywhere.</li>
+        <li>We do not generate audio, spend your ElevenLabs credits, or change your ElevenLabs plan.</li>
+        <li>We do not bypass paid download locks, watermarks, voice-slot limits, or free-tier limits.</li>
+        <li>We do not capture audio streams or export voice clones.</li>
+        <li>We do not access any account other than the one whose API key you enter.</li>
+      </ul>
+
+      <h2>6. Payments</h2>
+      <p>
+        When paid plans launch, checkout will be handled by a merchant-of-record provider (such as Polar or Dodo
+        Payments). They will process your payment details and email under their own privacy policies; ElevenArchive
+        will only receive confirmation that a license is active. No payment is collected at this time.
+      </p>
+
+      <h2>7. This website</h2>
+      <p>
+        This landing page is a static page. It sets no cookies, loads no third-party fonts or scripts, and includes no
+        analytics or tracking pixels.
+      </p>
+
+      <h2>8. Children</h2>
+      <p>ElevenArchive is not directed to children under 13 and does not knowingly process their data.</p>
+
+      <h2>9. Changes</h2>
+      <p>If this policy changes, the “Last updated” date above will change and material changes will be noted in the extension's release notes.</p>
+
+      <h2>10. Contact</h2>
+      <p>Questions about this policy can be sent through the support contact listed on the Chrome Web Store listing once ElevenArchive is published.</p>
+    </main>
+    <footer>
+      <div class="wrap">© 2027 ElevenArchive · <a href="index.html">Home</a> · <a href="terms.html">Terms of Service</a></div>
+    </footer>
+  </body>
+</html>
